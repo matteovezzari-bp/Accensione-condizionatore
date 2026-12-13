@@ -154,7 +154,7 @@ function render(){
  $('when').textContent='Verona · ore '+pad(r0.d.getHours())+':00 · '+eur(r0.t,0)+' °C fuori';
  $('now').textContent=r0.v==='ac'?'Adesso conviene il condizionatore':r0.v==='boil'?'Adesso conviene la caldaia':'Adesso costano uguale';
  $('nowSub').textContent='1 kWh di calore costa '+eur(r0.ac)+' € con il condizionatore e '+eur(r0.boil)+' € con la caldaia (fascia '+r0.F+').';
- const sv=$('nowSave');if(r0.v==='ac'){sv.hidden=false;sv.textContent='Risparmio circa '+eur(r0.save)+' € ogni ora con il condizionatore acceso'}else sv.hidden=true;
+ const sv=$('nowSave');if(r0.v==='ac'){sv.hidden=false;sv.textContent='Risparmio '+eur(r0.boil-r0.ac)+' € per ogni kWh di calore: circa '+eur(r0.save)+' € all’ora, se il condizionatore scalda a '+eur(S.kw,1)+' kW'}else sv.hidden=true;
  let html='',day='';
  for(const r of rows){const k=r.d.toDateString();if(k!==day){if(day)html+='</div>';day=k;const lab=k===new Date().toDateString()?'Oggi':(new Date(Date.now()+864e5).toDateString()===k?'Domani':GIORNI[r.d.getDay()]);html+=`<h2 class="day">${lab}, ${r.d.getDate()}/${r.d.getMonth()+1}</h2><div class="hours">`}
   html+=`<div class="h${r===r0?' now':''}"><span class="t">${pad(r.d.getHours())}:00</span><span class="deg">${eur(r.t,0)}°</span><span class="tag ${r.v}">${LAB[r.v]}</span><span class="eur">${eur(r.ac)} / ${eur(r.boil)} €</span></div>`}
