@@ -124,7 +124,7 @@ const eur=(x,d=2)=>x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFrac
 const LAT=45.4384,LON=10.9916;
 // Mitsubishi MSZ-AP35VGK / MUZ-AP35VG, COP certificati EN 14825 (Eurovent): -10°C 2,6 · -7°C 3,2 · +2°C 4,5 · +7°C 6,3
 const COP=[[-15,2.2],[-10,2.6],[-7,3.2],[2,4.5],[7,6.3],[15,6.6]];
-const DEF={prezzi:{luce_eur_kwh:{F1:.3986,F2:.4231,F3:.3757},gas_eur_smc:1.8166,gas_pcs_mj_smc:39.8945,mese:'2026-12',aggiornato:'2026-12-13'},eta:85,real:85,kw:1.5};
+const DEF={prezzi:{luce_eur_kwh:{F1:.3986,F2:.4231,F3:.3757},gas_eur_smc:1.8166,gas_pcs_mj_smc:39.8945,mese:'2026-12',aggiornato:'2026-12-13'},eta:85,real:70,kw:1.5};
 let S=load(),P=null,W=null;
 
 function load(){try{return {...DEF,...JSON.parse(localStorage.getItem('impostazioni')||'{}')}}catch(_){return{...DEF}}}
