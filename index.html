@@ -29,7 +29,7 @@ button{min-height:48px;padding:0 18px;border-radius:10px;border:1px solid var(--
 .top small{opacity:.8;font-size:15px}
 #now{margin-top:10px;font-size:clamp(30px,8vw,44px);font-weight:700;line-height:1.08}
 #nowSub{margin-top:10px;font-size:18px;opacity:.92}
-.pill{display:inline-block;margin-top:14px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.14);font-size:16px}
+.pill{display:inline-block;margin-top:14px;padding:6px 12px;border-radius:12px;background:rgba(255,255,255,.14);font-size:16px}
 </style>
 <header class="top">
  <div class="wrap">
@@ -63,7 +63,8 @@ button{min-height:48px;padding:0 18px;border-radius:10px;border:1px solid var(--
 <style>
 .day{margin:22px 0 8px;font-size:22px}
 .hours{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.h{display:grid;grid-template-columns:4.2em 3.6em minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.h{display:grid;grid-template-columns:3.6em 2.6em minmax(0,1fr);gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.h .r{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;min-width:0}
 .h:first-child{border-top:0}
 .h .t{font-weight:700}
 .h .deg{color:var(--mute)}
@@ -157,7 +158,7 @@ function render(){
  const sv=$('nowSave');if(r0.v==='ac'){sv.hidden=false;sv.textContent='Risparmio '+eur(r0.boil-r0.ac)+' € per ogni kWh di calore: circa '+eur(r0.save)+' € all’ora, se il condizionatore scalda a '+eur(S.kw,1)+' kW'}else sv.hidden=true;
  let html='',day='';
  for(const r of rows){const k=r.d.toDateString();if(k!==day){if(day)html+='</div>';day=k;const lab=k===new Date().toDateString()?'Oggi':(new Date(Date.now()+864e5).toDateString()===k?'Domani':GIORNI[r.d.getDay()]);html+=`<h2 class="day">${lab}, ${r.d.getDate()}/${r.d.getMonth()+1}</h2><div class="hours">`}
-  html+=`<div class="h${r===r0?' now':''}"><span class="t">${pad(r.d.getHours())}:00</span><span class="deg">${eur(r.t,0)}°</span><span class="tag ${r.v}">${LAB[r.v]}</span><span class="eur">${eur(r.ac)} / ${eur(r.boil)} €</span></div>`}
+  html+=`<div class="h${r===r0?' now':''}"><span class="t">${pad(r.d.getHours())}:00</span><span class="deg">${Math.round(r.t)+0}°</span><span class="r"><span class="tag ${r.v}">${LAB[r.v]}</span><span class="eur">${eur(r.ac)} / ${eur(r.boil)} €</span></span></div>`}
  $('list').innerHTML=html+'</div>';
  recap(rows);drawCop(rows);
  const p=prices();
