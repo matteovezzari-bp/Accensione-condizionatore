@@ -1,0 +1,10 @@
+{
+  "name": "Caldaia o condizionatore",
+  "short_name": "Caldo",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b3d63",
+  "theme_color": "#0b3d63",
+  "lang": "it",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

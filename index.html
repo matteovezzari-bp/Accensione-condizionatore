@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caldaia o condizionatore</title>
+<meta name="theme-color" content="#0b3d63">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fb,#0d1218);--card:light-dark(#fff,#151c25);--ink:light-dark(#0f1720,#eef2f6);--mute:light-dark(#566270,#9fabb8);--line:light-dark(#e1e6ec,#26303c);--ac:#1f6fd1;--acSoft:light-dark(#e3eefc,#13294a);--boil:#e8590c;--boilSoft:light-dark(#fdebe0,#3d2010);--even:light-dark(#8a96a3,#6d7986);--navy:#0b3d63}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2{margin:0;line-height:1.1}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+button,input{font:inherit}
+button{min-height:48px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--navy);color:#fff;padding:22px 0 26px}
+.top small{opacity:.8;font-size:15px}
+#now{margin-top:10px;font-size:clamp(30px,8vw,44px);font-weight:700;line-height:1.08}
+#nowSub{margin-top:10px;font-size:18px;opacity:.92}
+.pill{display:inline-block;margin-top:14px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.14);font-size:16px}
+</style>
+<header class="top">
+ <div class="wrap">
+  <small id="when">Verona · caricamento…</small>
+  <h1 id="now">Calcolo in corso…</h1>
+  <div id="nowSub"></div>
+  <div class="pill" id="nowSave" hidden></div>
+ </div>
+</header>
+
+<style>
+.tip{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:16px 0;font-size:17px}
+.tip b{display:block;margin-bottom:4px}
+</style>
+<main class="wrap">
+ <div class="tip"><b>Come usarla</b>Quando l'ora è blu, scaldate la stanza dove state con il condizionatore. Se nelle altre stanze fa freddo, accendete comunque la caldaia, ma potete tenerne il termostato un grado più basso: con il condizionatore acceso lavora meno.</div>
+
+<style>
+.day{margin:22px 0 8px;font-size:22px}
+.hours{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.h{display:grid;grid-template-columns:4.2em 3.6em minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.h:first-child{border-top:0}
+.h .t{font-weight:700}
+.h .deg{color:var(--mute)}
+.tag{font-weight:700;padding:4px 10px;border-radius:8px;justify-self:start}
+.tag.ac{background:var(--acSoft);color:var(--ac)}
+.tag.boil{background:var(--boilSoft);color:var(--boil)}
+.tag.even{color:var(--even);border:1px solid var(--line)}
+.h .eur{font-size:15px;color:var(--mute);text-align:right;white-space:nowrap}
+.h.now{box-shadow:inset 5px 0 0 var(--navy)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;color:var(--mute);margin-top:12px}
+</style>
+ <div id="list"></div>
+ <div class="legend"><span><b style="color:var(--ac)">Condizionatore</b> = costa meno</span><span><b style="color:var(--boil)">Caldaia</b> = costa meno</span><span>€ = costo di 1 kWh di calore: condizionatore / caldaia</span></div>
+
+<style>
+details{margin:26px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 18px}
+summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;padding:6px 0 16px}
+label{display:grid;gap:4px;font-size:15px;color:var(--mute)}
+input{min-height:48px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:17px}
+.info{font-size:15px;color:var(--mute);padding-bottom:14px}
+#err{color:var(--boil);font-size:16px}
+</style>
+ <p id="err" role="alert"></p>
+ <details>
+  <summary>Impostazioni e dati usati</summary>
+  <div class="set">
+   <label>Luce F1 (€/kWh)<input id="pF1" type="number" step="0.001" inputmode="decimal"></label>
+   <label>Luce F2 (€/kWh)<input id="pF2" type="number" step="0.001" inputmode="decimal"></label>
+   <label>Luce F3 (€/kWh)<input id="pF3" type="number" step="0.001" inputmode="decimal"></label>
+   <label>Gas (€/Smc)<input id="pGas" type="number" step="0.001" inputmode="decimal"></label>
+   <label>Rendimento caldaia (%)<input id="eta" type="number" step="1" inputmode="decimal"></label>
+   <label>Condizionatore: % del rendimento di targa<input id="real" type="number" step="1" inputmode="decimal"></label>
+   <label>Calore dato dal condizionatore (kW)<input id="kw" type="number" step="0.1" inputmode="decimal"></label>
+  </div>
+  <div class="info" id="info"></div>
+  <button id="reset">Ripristina valori</button>
+  <div style="height:14px"></div>
+ </details>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const eur=(x,d=2)=>x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const LAT=45.4384,LON=10.9916;
+// Mitsubishi MSZ-AP35VGK / MUZ-AP35VG, COP certificati EN 14825 (Eurovent): -10°C 2,6 · -7°C 3,2 · +2°C 4,5 · +7°C 6,3
+const COP=[[-15,2.2],[-10,2.6],[-7,3.2],[2,4.5],[7,6.3],[15,6.6]];
+const DEF={prezzi:{luce_eur_kwh:{F1:.3986,F2:.4231,F3:.3757},gas_eur_smc:1.8166,gas_pcs_mj_smc:39.8945,mese:'2026-12',aggiornato:'2026-12-13'},eta:85,real:85,kw:1.5};
+let S=load(),P=null,W=null;
+
+function load(){try{return {...DEF,...JSON.parse(localStorage.getItem('impostazioni')||'{}')}}catch(_){return{...DEF}}}
+function save(){try{localStorage.setItem('impostazioni',JSON.stringify({eta:S.eta,real:S.real,kw:S.kw,over:S.over}))}catch(_){}}
+
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,g=Math.floor((8*b+13)/25),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+19*l)/433),mo=Math.floor((h+l-7*m+90)/25),da=(h+l-7*m+33*mo+19)%32;return new Date(y,mo-1,da)}
+function holiday(d){const md=pad(d.getMonth()+1)+'-'+pad(d.getDate());if(['01-01','01-06','04-25','05-01','06-02','08-15','11-01','12-08','12-25','12-26'].includes(md))return true;const e=easter(d.getFullYear());e.setDate(e.getDate()+1);return e.toDateString()===d.toDateString()}
+function fascia(d){const w=d.getDay(),h=d.getHours();if(w===0||holiday(d))return'F3';if(h<7||h>=23)return'F3';if(w===6)return'F2';return(h>=8&&h<19)?'F1':'F2'}
+function cop(t){if(t<=COP[0][0])return COP[0][1];for(let i=1;i<COP.length;i++)if(t<=COP[i][0]){const[a,b]=COP[i-1],[c,d]=COP[i];return b+(d-b)*(t-a)/(c-a)}return COP[COP.length-1][1]}
+
+function prices(){const p=S.over||P||DEF.prezzi;return p}
+function calc(d,t){
+ const p=prices(),F=fascia(d);
+ const el=p.luce_eur_kwh[F];const c=cop(t)*S.real/100;const ac=el/c;
+ const pcsKwh=(p.gas_pcs_mj_smc||39.89)/3.6;const boil=p.gas_eur_smc/(pcsKwh*0.902*S.eta/100);
+ const r=ac/boil;const v=r<0.9?'ac':r>1.1?'boil':'even';
+ return{F,el,c,ac,boil,v,save:(boil-ac)*S.kw};
+}
+const LAB={ac:'Condizionatore',boil:'Caldaia',even:'Indifferente'};
+const GIORNI=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
+
+function render(){
+ if(!W)return;const now=new Date();now.setMinutes(0,0,0);
+ const rows=[];for(let i=0;i<W.time.length;i++){const d=new Date(W.time[i]);if(d<now||d-now>48*3600e3)continue;rows.push({d,t:W.temperature_2m[i],...calc(d,W.temperature_2m[i])})}
+ if(!rows.length){$('err').textContent='Previsioni non disponibili.';return}
+ const r0=rows[0];
+ $('when').textContent='Verona · ore '+pad(r0.d.getHours())+':00 · '+eur(r0.t,0)+' °C fuori';
+ $('now').textContent=r0.v==='ac'?'Adesso conviene il condizionatore':r0.v==='boil'?'Adesso conviene la caldaia':'Adesso costano uguale';
+ $('nowSub').textContent='1 kWh di calore costa '+eur(r0.ac)+' € con il condizionatore e '+eur(r0.boil)+' € con la caldaia (fascia '+r0.F+').';
+ const sv=$('nowSave');if(r0.v==='ac'){sv.hidden=false;sv.textContent='Risparmio circa '+eur(r0.save)+' € ogni ora con il condizionatore acceso'}else sv.hidden=true;
+ let html='',day='';
+ for(const r of rows){const k=r.d.toDateString();if(k!==day){if(day)html+='</div>';day=k;const lab=k===new Date().toDateString()?'Oggi':(new Date(Date.now()+864e5).toDateString()===k?'Domani':GIORNI[r.d.getDay()]);html+=`<h2 class="day">${lab}, ${r.d.getDate()}/${r.d.getMonth()+1}</h2><div class="hours">`}
+  html+=`<div class="h${r===r0?' now':''}"><span class="t">${pad(r.d.getHours())}:00</span><span class="deg">${eur(r.t,0)}°</span><span class="tag ${r.v}">${LAB[r.v]}</span><span class="eur">${eur(r.ac)} / ${eur(r.boil)} €</span></div>`}
+ $('list').innerHTML=html+'</div>';
+ const p=prices();
+ $('info').textContent=`Prezzi stimati per ${p.mese||'il mese'} (aggiornati il ${p.aggiornato||'–'}${S.over?', modificati a mano':''}). Condizionatore Mitsubishi MSZ-AP35VGK: rendimento (COP) certificato 2,6 a −10 °C, 3,2 a −7 °C, 4,5 a +2 °C, 6,3 a +7 °C, ridotto al ${S.real}% per l'uso reale. Caldaia standard al ${S.eta}%. Temperature: Open-Meteo.`;
+ fill();
+}
+function fill(){const p=prices();for(const F of['F1','F2','F3'])if(document.activeElement!==$('p'+F))$('p'+F).value=p.luce_eur_kwh[F];if(document.activeElement!==$('pGas'))$('pGas').value=p.gas_eur_smc;for(const k of['eta','real','kw'])if(document.activeElement!==$(k))$(k).value=S[k]}
+
+document.querySelector('.set').addEventListener('change',()=>{
+ const p=JSON.parse(JSON.stringify(prices()));let changed=false;
+ for(const F of['F1','F2','F3']){const v=+$('p'+F).value;if(v>0&&v!==p.luce_eur_kwh[F]){p.luce_eur_kwh[F]=v;changed=true}}
+ const g=+$('pGas').value;if(g>0&&g!==p.gas_eur_smc){p.gas_eur_smc=g;changed=true}
+ if(changed)S.over=p;
+ for(const k of['eta','real','kw']){const v=+$(k).value;if(v>0)S[k]=v}
+ save();render();
+});
+$('reset').addEventListener('click',()=>{S={...DEF};delete S.over;save();render()});
+
+async function getJSON(url,ms=10000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{signal:c.signal,cache:'no-store'});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+(async()=>{
+ try{P=await getJSON('prezzi.json')}catch(_){P=null}
+ try{const j=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=temperature_2m&timezone=Europe%2FRome&forecast_days=3`);W={time:j.hourly.time,temperature_2m:j.hourly.temperature_2m};render()}
+ catch(e){$('now').textContent='Previsioni meteo non raggiungibili';$('err').textContent='Controlla la connessione e riapri l’app.'}
+})();
+setInterval(()=>{if(W)render()},15*60e3);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "aggiornato": "2026-12-13",
+  "mese": "2026-12",
+  "nota": "Stima di dicembre 2026 con PUN e PSV dall'1 all'11 dicembre",
+  "luce_eur_kwh": { "F1": 0.3986, "F2": 0.4231, "F3": 0.3757 },
+  "gas_eur_smc": 1.8166,
+  "gas_pcs_mj_smc": 39.8945
+}
