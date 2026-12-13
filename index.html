@@ -76,6 +76,34 @@ button{min-height:48px;padding:0 18px;border-radius:10px;border:1px solid var(--
 .h.now{box-shadow:inset 5px 0 0 var(--navy)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;color:var(--mute);margin-top:12px}
 </style>
+<style>
+.sp h2{font-size:24px;margin:26px 0 10px}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:10px}
+.case{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:17px}
+.case b{display:block;font-size:18px;margin-bottom:4px}
+.case .do{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-weight:700;color:var(--ac)}
+.sp ul{margin:12px 0 0;padding-left:1.2em;font-size:17px}
+.sp li{margin:6px 0}
+.deg1{background:var(--acSoft);border-radius:14px;padding:12px 16px;margin-top:12px;font-size:17px}
+</style>
+ <section class="sp">
+  <h2>Impostazioni consigliate</h2>
+  <div class="sets">
+   <div class="box ac"><div class="k">Condizionatore</div><div class="v">21 °C</div><div class="s">sul telecomando, ventola automatica, alette verso il basso</div></div>
+   <div class="box boil"><div class="k">Termostato caldaia</div><div class="v">19 °C</div><div class="s">se è nella stessa stanza del condizionatore (vedi sotto)</div></div>
+   <div class="box"><div class="k">Di notte o fuori casa</div><div class="v">−2/3 °C</div><div class="s">abbassate, senza spegnere del tutto</div></div>
+  </div>
+  <div class="cases">
+   <div class="case"><b>Termostato della caldaia nella stessa stanza del condizionatore</b>Il condizionatore scalda la stanza, il termostato sente caldo e spegne la caldaia: le altre stanze restano fredde.<div class="do">Tenete il termostato della caldaia 2 °C sotto il condizionatore (es. 19 °C con il condizionatore a 21 °C).</div></div>
+   <div class="case"><b>Termostato della caldaia in un'altra stanza</b>La caldaia continua a scaldare il resto della casa normalmente e non risente del condizionatore.<div class="do">Lasciate il termostato al solito valore e chiudete o abbassate il termosifone nella stanza del condizionatore, se ha la valvola termostatica.</div></div>
+  </div>
+  <ul>
+   <li>Il sensore del condizionatore è in alto sulla parete, dove l'aria è più calda: con 21 °C impostati, dove state seduti ci sono circa 20 °C.</li>
+   <li>Meglio una temperatura costante che accenderlo a 24 °C per scaldare in fretta: lavorando piano rende di più.</li>
+  </ul>
+  <div class="deg1" id="deg1"></div>
+ </section>
  <div id="list"></div>
  <div class="legend"><span><b style="color:var(--ac)">Condizionatore</b> = costa meno</span><span><b style="color:var(--boil)">Caldaia</b> = costa meno</span><span>€ = costo di 1 kWh di calore: condizionatore / caldaia</span></div>
 
@@ -160,7 +188,7 @@ function render(){
  for(const r of rows){const k=r.d.toDateString();if(k!==day){if(day)html+='</div>';day=k;const lab=k===new Date().toDateString()?'Oggi':(new Date(Date.now()+864e5).toDateString()===k?'Domani':GIORNI[r.d.getDay()]);html+=`<h2 class="day">${lab}, ${r.d.getDate()}/${r.d.getMonth()+1}</h2><div class="hours">`}
   html+=`<div class="h${r===r0?' now':''}"><span class="t">${pad(r.d.getHours())}:00</span><span class="deg">${Math.round(r.t)+0}°</span><span class="r"><span class="tag ${r.v}">${LAB[r.v]}</span><span class="eur">${eur(r.ac)} / ${eur(r.boil)} €</span></span></div>`}
  $('list').innerHTML=html+'</div>';
- recap(rows);drawCop(rows);
+ recap(rows);drawCop(rows);degree(rows);
  const p=prices();
  $('info').textContent=`Prezzi stimati per ${p.mese||'il mese'} (aggiornati il ${p.aggiornato||'–'}${S.over?', modificati a mano':''}). Condizionatore Mitsubishi MSZ-AP35VGK: rendimento (COP) certificato 2,6 a −10 °C, 3,2 a −7 °C, 4,5 a +2 °C, 6,3 a +7 °C, ridotto al ${S.real}% per l'uso reale. Caldaia standard al ${S.eta}%. Temperature: Open-Meteo.`;
  fill();
@@ -213,6 +241,13 @@ function drawCop(rows){
  g+=`<text x="${X(10)}" y="${Y(cop(10)*S.real/100)+20}" text-anchor="middle" font-size="13" fill="var(--ac)" font-weight="700">uso reale (${S.real}%)</text><text x="${X(11)}" y="${Y(cop(11))-10}" text-anchor="middle" font-size="13" fill="var(--mute)">certificato</text>`;
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
  $('copNote').textContent=`COP = kWh di calore prodotti per ogni kWh di elettricità. Pallini: valori certificati Eurovent (EN 14825) a −10, −7, +2 e +7 °C; linea blu: gli stessi ridotti al ${S.real}% per sbrinamenti e uso reale. Banda arancione: rendimento minimo perché il condizionatore costi meno della caldaia (dalla fascia più economica a quella più cara). Finché la linea blu sta sopra la banda, conviene il condizionatore.`;
+}
+// costo di 1 °C in più sul condizionatore nelle prossime 24 ore: calore richiesto ∝ (20 − T esterna), COP −2,5% per grado
+function degree(rows){
+ const next=rows.slice(0,24).filter(r=>r.t<18);
+ if(!next.length){$('deg1').textContent='Nelle prossime 24 ore fa abbastanza caldo da non dover scaldare.';return}
+ const c=next.reduce((s,r)=>s+S.kw*r.ac*(1/(20-r.t)+0.025),0)*24/next.length;
+ $('deg1').textContent=`Ogni grado in più sul condizionatore costa circa ${eur(c)} € al giorno con il tempo previsto (circa il ${Math.round(100*c/(24*S.kw*next.reduce((s,r)=>s+r.ac,0)/next.length))}% in più di consumo). Con la caldaia, ogni grado in più su tutta la casa pesa in proporzione allo stesso modo, ma su un consumo molto più grande.`;
 }
 const roCop=new ResizeObserver(()=>{if(W)render()});roCop.observe($('copChart'));
 function fill(){const p=prices();for(const F of['F1','F2','F3'])if(document.activeElement!==$('p'+F))$('p'+F).value=p.luce_eur_kwh[F];if(document.activeElement!==$('pGas'))$('pGas').value=p.gas_eur_smc;for(const k of['eta','real','kw'])if(document.activeElement!==$(k))$(k).value=S[k]}
